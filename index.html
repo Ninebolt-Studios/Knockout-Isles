@@ -12,9 +12,9 @@
 <link rel="icon" href="ki-192.png">
 <link rel="apple-touch-icon" href="ki-touch.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* auto-update: when a new version is published, reload into it (never in the middle of a race / match / room) */(function(){var B='20261124195251',want='';function go(){if(!want||(window.__nbBusy&&window.__nbBusy()))return;if(sessionStorage.getItem('ki-rl')===want)return;sessionStorage.setItem('ki-rl',want);sessionStorage.setItem('ki-upd','1');location.replace(location.pathname+'?v='+want+location.hash);}function ck(){try{fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/var B='(\d+)'/);if(m&&m[1]!==B){want=m[1];go();}}).catch(function(){});}catch(e){}}ck();document.addEventListener('visibilitychange',function(){if(!document.hidden)ck();});window.addEventListener('pageshow',function(e){if(e.persisted)ck();});setInterval(ck,600000);window.__nbUpd=go;})();</script>
+<script>/* auto-update: when a new version is published, reload into it (never in the middle of a race / match / room) */(function(){var B='20261215194056',want='';function go(){if(!want||(window.__nbBusy&&window.__nbBusy()))return;if(sessionStorage.getItem('ki-rl')===want)return;sessionStorage.setItem('ki-rl',want);sessionStorage.setItem('ki-upd','1');location.replace(location.pathname+'?v='+want+location.hash);}function ck(){try{fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/var B='(\d+)'/);if(m&&m[1]!==B){want=m[1];go();}}).catch(function(){});}catch(e){}}ck();document.addEventListener('visibilitychange',function(){if(!document.hidden)ck();});window.addEventListener('pageshow',function(e){if(e.persisted)ck();});setInterval(ck,600000);window.__nbUpd=go;})();</script>
 
-<link rel="stylesheet" href="css/style.css?v=20261124195251">
+<link rel="stylesheet" href="css/style.css?v=20261215194056">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -51,7 +51,7 @@ if(img.complete&&img.naturalWidth)show();else{img.addEventListener('load',show);
       <div id="acInBox" class="hide"><div class="best" id="acWho" style="margin:0 0 10px"></div><div class="two"><button class="go alt" id="acSync" type="button">↻ Sync now</button><button class="go alt" id="acOutBtn" type="button">Sign out</button></div></div>
       <div class="best" id="acMsg" style="margin:8px 0 0"></div></div>
     <div class="card"><h3>Locker</h3><div class="cols" id="colList"></div><div class="hats" id="hatList"></div></div>
-    <div class="row" style="justify-content:space-between"><button class="go alt" id="setBtn" type="button" style="width:auto">⚙️ Settings</button><button class="go alt hide" id="appBtn" type="button" style="width:auto">📲 Get the app</button><a class="go alt" style="width:auto;text-decoration:none;text-align:center" href="https://ninebolt-studios.github.io/Ninebolt-Studios-Website/">Ninebolt Studios ↗</a></div>
+    <div class="row" style="justify-content:space-between"><button class="go alt" id="setBtn" type="button" style="width:auto">⚙️ Settings</button><button class="go alt hide" id="appBtn" type="button" style="width:auto">📲 Get the app</button><a class="go alt" style="width:auto;text-decoration:none;text-align:center" href="https://ninebolt-studios.github.io/Ninebolt-Studios-Website/#donate" target="_blank" rel="noopener">☕ Support</a><a class="go alt" style="width:auto;text-decoration:none;text-align:center" href="https://ninebolt-studios.github.io/Ninebolt-Studios-Website/">Ninebolt Studios ↗</a></div>
   </div>
 </div>
 
@@ -108,7 +108,7 @@ if(img.complete&&img.naturalWidth)show();else{img.addEventListener('load',show);
   @keyframes popUp { 0% { opacity: 0; margin-top: 10px; } 15% { opacity: 1; } 100% { opacity: 0; margin-top: -60px; } }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/game.js?v=20261124195251"></script>
+<script src="js/game.js?v=20261215194056"></script>
 <script>/* offline + installable app */ try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (e) {}</script>
 </body>
 </html>
