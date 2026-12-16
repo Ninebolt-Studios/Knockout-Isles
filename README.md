@@ -17,7 +17,7 @@
 | 🎁 **Crates** | 💣 bomb · 🍄 mega size · 👟 speed boots · 🛡️ shield · 🔨 hammer (3 smashes) |
 | ⚠️ **Crumbling** | Red tiles are about to fall. Get to the middle! |
 
-**Controls:** WASD / arrows to move, J / Space / click to punch, K / Shift to dash · Controller: stick, Ⓐ punch, Ⓑ dash · Touch: joystick + PUNCH + DASH
+**Controls:** WASD / arrows to move, J / click to punch, Space to jump, K / Shift to dash · Controller: stick, Ⓐ punch, Ⓑ dash, Ⓨ jump · Touch: joystick + PUNCH + DASH + JUMP
 
 ## Features
 - 👥 **Up to 20 players**: quick play against bots, or host a room and share the 4-letter code (empty spots fill with bots)
@@ -41,6 +41,7 @@
 ## Updates
 | Version | What's new |
 |---|---|
+| **v6** | **⤴ Jump!** Press Space (or the new JUMP button, or Ⓨ on a controller) to hop over attacks and gaps; punch is now J / click. **Fixed: emotes didn't show** (the 👋😂💪🕺 pop-up and other pop-ups were landing off-screen): they now pop up big above your character. **More hats:** Beanie, Cowboy, Chef, Pirate, Bunny ears, Wizard, Antlers, Headphones. **⏱ Playtime hats** unlock free the longer you play: Sprout (30 min), Propeller (2 h, it spins!), Planet (5 h), Dragon crown (12 h); your time played shows in the Locker and saves to your account. Coins per match reduced so hats take longer to earn |
 | **v5** | **☕ Support button:** a new link in the menu opens the Donate tab on the Ninebolt website. Donating is optional and never unlocks anything: the game stays 100% free |
 | **v4** | **🍭 New island: Candy Clouds** (pastel tiles floating over cotton-candy clouds, with giant lollipops and gumdrops). **🔴🔵 New mode: Team Brawl**, Red vs Blue with no friendly fire: first team to the KO goal wins (the goal scales with the number of players). Your wins and KOs now show on the **🏆 Ninebolt leaderboards** on the website |
 | **v3** | **😀 Emotes:** wave, laugh, flex and dance (keys 1–4 or the 😀 button), seen by everyone online, and bots celebrate their knockouts. **🎬 Victory cam:** the final knockout goes slow-motion and zooms in on the winner's victory pose. **🎁 Daily rewards:** 7-day streak up to ◎ 400. **🏆 12 achievements** with coin rewards (Rampage, Full Power, Kaboom, Last of Twenty and more) and a trophy list with progress bars |
