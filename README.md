@@ -41,6 +41,7 @@
 ## Updates
 | Version | What's new |
 |---|---|
+| **v7** | **🎄 Christmas event (Dec 14 – Jan 2):** snow falls, the islands are dusted white, the floating rocks around the arena get Christmas trees and snowmen, and everyone gets a free **🎅 Santa hat** that stays yours after Christmas |
 | **v6** | **⤴ Jump!** Press Space (or the new JUMP button, or Ⓨ on a controller) to hop over attacks and gaps; punch is now J / click. **Fixed: emotes didn't show** (the 👋😂💪🕺 pop-up and other pop-ups were landing off-screen): they now pop up big above your character. **More hats:** Beanie, Cowboy, Chef, Pirate, Bunny ears, Wizard, Antlers, Headphones. **⏱ Playtime hats** unlock free the longer you play: Sprout (30 min), Propeller (2 h, it spins!), Planet (5 h), Dragon crown (12 h); your time played shows in the Locker and saves to your account. Coins per match reduced so hats take longer to earn |
 | **v5** | **☕ Support button:** a new link in the menu opens the Donate tab on the Ninebolt website. Donating is optional and never unlocks anything: the game stays 100% free |
 | **v4** | **🍭 New island: Candy Clouds** (pastel tiles floating over cotton-candy clouds, with giant lollipops and gumdrops). **🔴🔵 New mode: Team Brawl**, Red vs Blue with no friendly fire: first team to the KO goal wins (the goal scales with the number of players). Your wins and KOs now show on the **🏆 Ninebolt leaderboards** on the website |

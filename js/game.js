@@ -21,7 +21,9 @@ const HATS = { none: { n: 'None', e: '🚫', p: 0 }, cap: { n: 'Cap', e: '🧢',
   beanie: { n: 'Beanie', e: '🧶', p: 250 }, cowboy: { n: 'Cowboy', e: '🤠', p: 500 }, chef: { n: 'Chef', e: '👨‍🍳', p: 550 }, pirate: { n: 'Pirate', e: '🏴‍☠️', p: 750 }, bunny: { n: 'Bunny ears', e: '🐰', p: 650 },
   wizard: { n: 'Wizard', e: '🧙', p: 1400 }, antlers: { n: 'Antlers', e: '🦌', p: 900 }, phones: { n: 'Headphones', e: '🎧', p: 1000 },
   // playtime rewards: free once you've played this long (seconds)
-  sprout: { n: 'Sprout', e: '🌱', play: 1800 }, propeller: { n: 'Propeller', e: '🚁', play: 7200 }, planet: { n: 'Planet', e: '🪐', play: 18000 }, dragon: { n: 'Dragon crown', e: '🐲', play: 43200 } };
+  sprout: { n: 'Sprout', e: '🌱', play: 1800 }, propeller: { n: 'Propeller', e: '🚁', play: 7200 }, planet: { n: 'Planet', e: '🪐', play: 18000 }, dragon: { n: 'Dragon crown', e: '🐲', play: 43200 },
+  // 🎄 free during the Christmas event, yours to keep
+  santa: { n: 'Santa hat', e: '🎅', xmas: true } };
 const MODES = { elim: { n: 'Last Isle Standing', d: '1 life · last one wins' }, frenzy: { n: 'KO Frenzy', d: '2 min · respawns · most KOs' }, team: { n: 'Team Brawl', d: 'Red vs Blue · first team to the KO goal' } };
 const TEAMS = [{ n: 'RED', c: 0xff4a55, css: '#ff6a72' }, { n: 'BLUE', c: 0x3a8ff0, css: '#5aa8ff' }];
 const teamGoal = n => Math.min(15, 5 + Math.ceil(n / 3));
@@ -72,6 +74,51 @@ function burst(pool, x, y, z, n, sp, up, l) { for (let k = 0; k < n; k++) pool.e
 
 /* ---------- island ---------- */
 const world = new THREE.Group(); scene.add(world);
+/* ---------- 🎄 Christmas event (Dec 14 – Jan 2, Central time): falling snow, decorated trees with presents, and a free holiday item that stays yours ---------- */
+const XMAS = (() => { try { const q = new URLSearchParams(location.search).get('xmas'); if (q) return q === '1'; } catch (e) {} const d = new Date(Date.now() - 6 * 3600e3), m = d.getUTCMonth(), day = d.getUTCDate(); return (m === 11 && day >= 14) || (m === 0 && day <= 2); })();
+const XM = (() => {
+  const lit = [0xff3a4a, 0x3aff6a, 0xffd23f, 0x3ac8ff].map(c => new THREE.MeshBasicMaterial({ color: c })), base = lit.map(m => m.color.clone());
+  const green = new THREE.MeshStandardMaterial({ color: 0x1e6a34, roughness: 0.85 }), trunk = new THREE.MeshStandardMaterial({ color: 0x5a3a20, roughness: 0.9 }), star = new THREE.MeshBasicMaterial({ color: 0xffe36a });
+  const gift = [0xd02a2a, 0x2a8a3a, 0x3a6ad0, 0xf4f1e8, 0xb06aff].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })), ribbon = new THREE.MeshStandardMaterial({ color: 0xffc93c, roughness: 0.4, metalness: 0.4 });
+  const snowM = new THREE.MeshStandardMaterial({ color: 0xf6f9ff, roughness: 0.8 }), coal = new THREE.MeshStandardMaterial({ color: 0x15161c }), carrot = new THREE.MeshStandardMaterial({ color: 0xff7a1a });
+  const G = { cone: new THREE.ConeGeometry(1, 1, 9), cyl: new THREE.CylinderGeometry(1, 1, 1, 8), orb: new THREE.SphereGeometry(1, 8, 6), ball: new THREE.SphereGeometry(1, 14, 10), box: new THREE.BoxGeometry(1, 1, 1), star: new THREE.OctahedronGeometry(1, 0) };
+  const add = (g, geo, m, x, y, z, sx, sy, sz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz); g.add(o); return o; };
+  // a decorated tree with lights, a star and presents; s = scale (1 is about 6 units tall)
+  function tree(s = 1, gifts = true) {
+    const g = new THREE.Group(); add(g, G.cyl, trunk, 0, 0.4 * s, 0, 0.25 * s, 0.8 * s, 0.25 * s);
+    for (let k = 0; k < 3; k++) { const r = (1.5 - k * 0.38) * s, h = 1.7 * s, y = (0.8 + k * 0.95) * s; add(g, G.cone, green, 0, y + h / 2, 0, r, h, r).castShadow = true;
+      const n = 8 - k * 2; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + k; add(g, G.orb, lit[(i + k) % 4], Math.cos(a) * r * 0.72, y + h * 0.28, Math.sin(a) * r * 0.72, 0.1 * s); } }
+    add(g, G.star, star, 0, 4.4 * s, 0, 0.26 * s, 0.34 * s, 0.12 * s).userData.spin = 1;
+    if (gifts) for (let i = 0; i < 3; i++) { const w = (0.42 + (i % 2) * 0.2) * s, a = i * 2.1 + 0.5, b = new THREE.Group(); add(b, G.box, gift[(i * 2 + (s * 10 | 0)) % gift.length], 0, 0, 0, w);
+      add(b, G.box, ribbon, 0, 0, 0, w * 1.03, w * 1.03, w * 0.18); add(b, G.box, ribbon, 0, 0, 0, w * 0.18, w * 1.03, w * 1.03); b.position.set(Math.cos(a) * 1.55 * s, w / 2, Math.sin(a) * 1.55 * s); b.rotation.y = a; g.add(b); }
+    return g;
+  }
+  function snowman(s = 1) {
+    const g = new THREE.Group(); add(g, G.ball, snowM, 0, 0.6 * s, 0, 0.6 * s).castShadow = true; add(g, G.ball, snowM, 0, 1.45 * s, 0, 0.42 * s); add(g, G.ball, snowM, 0, 2.1 * s, 0, 0.3 * s);
+    for (const x of [-0.1, 0.1]) add(g, G.orb, coal, x * s, 2.18 * s, 0.26 * s, 0.04 * s); const n = add(g, G.cone, carrot, 0, 2.1 * s, 0.38 * s, 0.05 * s, 0.24 * s, 0.05 * s); n.rotation.x = Math.PI / 2;
+    add(g, G.cyl, coal, 0, 2.42 * s, 0, 0.2 * s, 0.26 * s, 0.2 * s); add(g, G.cyl, coal, 0, 2.3 * s, 0, 0.32 * s, 0.03 * s, 0.32 * s); add(g, G.cyl, lit[0], 0, 1.78 * s, 0, 0.3 * s, 0.07 * s, 0.3 * s);
+    return g;
+  }
+  // a present on its own (s = size)
+  function present(s = 1, i = 0) { const b = new THREE.Group(); add(b, G.box, gift[i % gift.length], 0, s / 2, 0, s); add(b, G.box, ribbon, 0, s / 2, 0, s * 1.03, s * 1.03, s * 0.18); add(b, G.box, ribbon, 0, s / 2, 0, s * 0.18, s * 1.03, s * 1.03); return b; }
+  // falling snow that wraps around the camera (in world space, so it doesn't move with you)
+  let snow = null;
+  function addSnow(range = 45, n = 1400, size = 0.3) {
+    if (snow || typeof GLOW === 'undefined') return; const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() * 2 - 1) * range; p[i * 3 + 1] = Math.random() * range; p[i * 3 + 2] = (Math.random() * 2 - 1) * range; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    snow = new THREE.Points(geo, new THREE.PointsMaterial({ size, map: GLOW, transparent: true, depthWrite: false, color: 0xffffff, opacity: 0.9 })); snow.frustumCulled = false; snow.userData.r = range; scene.add(snow);
+  }
+  let t = 0;
+  function tick(dt, cam) {
+    t += dt; lit.forEach((m, i) => m.color.copy(base[i]).multiplyScalar(0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.7))));
+    if (!snow || !cam) return; const a = snow.geometry.attributes.position.array, r = snow.userData.r, cx = cam.position.x, cy = cam.position.y, cz = cam.position.z, r2 = r * 2;
+    for (let i = 0; i < a.length; i += 3) { a[i + 1] -= dt * (1.6 + (i % 7) * 0.25); a[i] += Math.sin(t * 0.8 + i) * dt * 0.5;
+      if (a[i + 1] < cy - r * 0.5) a[i + 1] += r; else if (a[i + 1] > cy + r * 0.5) a[i + 1] -= r;
+      if (a[i] < cx - r) a[i] += r2; else if (a[i] > cx + r) a[i] -= r2; if (a[i + 2] < cz - r) a[i + 2] += r2; else if (a[i + 2] > cz + r) a[i + 2] -= r2; }
+    snow.geometry.attributes.position.needsUpdate = true;
+  }
+  return { tree, snowman, present, addSnow, tick, lit };
+})();
 let ISLE = null; // { id, R, tiles, map, mesh, dirty, sea, seaMat, time }
 function clearWorld() { for (const o of [...world.children]) { world.remove(o); o.traverse(c => { if (c.geometry) c.geometry.dispose(); }); } }
 const tileKey = (q, r) => q + ',' + r;
@@ -84,7 +131,7 @@ function tileAt(x, z) {
 }
 const walkable = t => t && (t.st === 0 || t.st === 1);
 function buildIsle(id, R) {
-  clearWorld(); const T = ISLES[id];
+  clearWorld(); const T = XMAS && !ISLES[id].night && id !== 'magma' ? Object.assign({}, ISLES[id], { top: new THREE.Color(ISLES[id].top).lerp(new THREE.Color(0xffffff), 0.72).getHex() }) : ISLES[id]; // 🎄 snow-dusted tops at Christmas
   scene.fog = new THREE.Fog(T.fog, 110, 380); renderer.setClearColor(T.fog);
   hemi.intensity = T.hemi; hemi.color.set(T.night ? 0x8fa8ff : 0xffffff); hemi.groundColor.set(T.night ? 0x221a44 : 0x556070);
   sun.intensity = T.sun; sun.color.set(T.sunCol);
@@ -140,6 +187,7 @@ function decor(id, R, T) {
   for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + rnd() * 0.4, d = far + rnd() * 50, s = 3 + rnd() * 6, g = new THREE.Group();
     const b = new THREE.Mesh(new THREE.ConeGeometry(s, s * 1.8, 7), rock); b.rotation.x = Math.PI; b.position.y = -s * 0.9; g.add(b);
     const t = new THREE.Mesh(new THREE.CylinderGeometry(s, s * 0.95, 0.6, 7), topM); g.add(t);
+    if (XMAS) { const xt = XM.tree(s * 0.3); xt.position.set(s * 0.5, 0.3, -s * 0.35); g.add(xt); if (k % 3 === 0) { const sm = XM.snowman(s * 0.22); sm.position.set(-s * 0.5, 0.3, s * 0.25); g.add(sm); } }
     if (id === 'palm') for (let j = 0; j < 2; j++) g.add(palm(rnd, s));
     else if (id === 'magma') { const v = new THREE.Mesh(new THREE.ConeGeometry(s * 0.8, s * 1.4, 8), rock); v.position.y = s * 0.7; g.add(v); const gl = new THREE.Mesh(new THREE.CircleGeometry(s * 0.25, 10), new THREE.MeshBasicMaterial({ color: 0xff7a2a })); gl.rotation.x = -Math.PI / 2; gl.position.y = s * 1.4 + 0.02; g.add(gl); }
     else if (id === 'candy') { for (let j = 0; j < 2; j++) { const lc = [0xff5a8a, 0x5ad0ff, 0xffc93c, 0x7ee36b][(k + j) % 4], stick = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, s * 1.2, 6), new THREE.MeshStandardMaterial({ color: col(0xffffff) })); stick.position.set((j - 0.5) * s * 0.8, s * 0.6, 0); g.add(stick);
@@ -165,6 +213,7 @@ const GLOVE = new THREE.MeshStandardMaterial({ color: col(0xe8343c), roughness: 
 function hatMesh(h) {
   const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: col(c), roughness: 0.5 });
   if (h === 'cap') { const a = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xff5a5f)); g.add(a); const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.3), M(0xff5a5f)); b.position.set(0, 0.02, 0.36); g.add(b); }
+  else if (h === 'santa') { const red = M(0xd8262e), fur = M(0xf6f6f2); const c = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.6, 16), red); c.position.set(0, 0.32, -0.04); c.rotation.x = -0.35; g.add(c); const r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.075, 8, 22), fur); r.rotation.x = Math.PI / 2; r.position.y = 0.05; g.add(r); const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), fur); b.position.set(0, 0.58, -0.22); g.add(b); }
   else if (h === 'party') { const a = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 16), M(0xb67bff)); a.position.y = 0.3; g.add(a); const b = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), M(0xffc93c)); b.position.y = 0.64; g.add(b); }
   else if (h === 'flower') { for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), M(0xff8fd0)); p.position.set(Math.cos(i * 1.256) * 0.12 + 0.18, 0.06, Math.sin(i * 1.256) * 0.12 + 0.1); g.add(p); } const c = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xffc93c)); c.position.set(0.18, 0.09, 0.1); g.add(c); }
   else if (h === 'tophat') { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.48, 16), M(0x1b1d26)); a.position.y = 0.26; g.add(a); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.04, 16), M(0x1b1d26)); g.add(b); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.08, 16), M(0xff5a5f)); r.position.y = 0.08; g.add(r); }
@@ -619,6 +668,7 @@ let last = performance.now(); const PERF = { avg: 1 / 60, slow: 0 };
 function loop() {
   requestAnimationFrame(loop);
   const now = performance.now(), rdt = Math.min(0.05, (now - last) / 1000); last = now; const time = now / 1000;
+  if (XMAS) XM.tick(rdt, camera);
   pollPad();
   if (state === 'play' && GM) {
     readLocalInput();
@@ -806,8 +856,8 @@ function renderMenu() {
   big($('isleList'), Object.entries(ISLES).map(([k, m]) => [k, m.n, m.d]), SAVE.isle, k => { SAVE.isle = k; save(); renderMenu(); menuScene(); });
   big($('countList'), [4, 8, 12, 16, 20].map(n => [n, n + ' players', n === 20 ? 'max chaos' : n === 4 ? 'small brawl' : '']), SAVE.count, k => { SAVE.count = k; save(); renderMenu(); menuScene(); });
   const cl = $('colList'); cl.textContent = ''; COLORS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (SAVE.color === i ? ' on' : ''); b.style.background = hex(c); b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.onclick = () => { SAVE.color = i; save(); renderMenu(); }; cl.appendChild(b); });
-  const hl = $('hatList'); hl.textContent = ''; for (const [k, h] of Object.entries(HATS)) { const own = SAVE.hats.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'hat' + (SAVE.hat === k ? ' on' : ''); b.innerHTML = '<i></i><span></span><small></small>'; b.children[0].textContent = h.e; b.children[1].textContent = h.n; b.children[2].textContent = own ? (SAVE.hat === k ? 'Wearing' : 'Owned') : h.play ? '⏱ ' + fmtT(h.play - (SAVE.playT || 0)) + ' left' : '◎ ' + h.p.toLocaleString(); if (h.play) b.classList.add('playitem');
-    b.onclick = () => { if (!own && h.play) { b.children[2].textContent = '⏱ Play ' + fmtT(h.play) + ' to unlock'; return; } if (!own) { if (SAVE.coins < h.p) { b.children[2].textContent = 'Need ◎ ' + (h.p - SAVE.coins).toLocaleString(); return; } SAVE.coins -= h.p; SAVE.hats.push(k); setTimeout(() => META.check(), 50); tone(880, 0.15, 'triangle', 0.1); } SAVE.hat = k; save(); renderMenu(); }; hl.appendChild(b); }
+  const hl = $('hatList'); hl.textContent = ''; for (const [k, h] of Object.entries(HATS)) { const own = SAVE.hats.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'hat' + (SAVE.hat === k ? ' on' : ''); b.innerHTML = '<i></i><span></span><small></small>'; b.children[0].textContent = h.e; b.children[1].textContent = h.n; b.children[2].textContent = own ? (SAVE.hat === k ? 'Wearing' : 'Owned') : h.play ? '⏱ ' + fmtT(h.play - (SAVE.playT || 0)) + ' left' : h.xmas ? '🎄 Christmas only' : '◎ ' + h.p.toLocaleString(); if (h.play) b.classList.add('playitem');
+    b.onclick = () => { if (!own && h.xmas) { b.children[2].textContent = '🎄 Free Dec 14 – Jan 2'; return; } if (!own && h.play) { b.children[2].textContent = '⏱ Play ' + fmtT(h.play) + ' to unlock'; return; } if (!own) { if (SAVE.coins < h.p) { b.children[2].textContent = 'Need ◎ ' + (h.p - SAVE.coins).toLocaleString(); return; } SAVE.coins -= h.p; SAVE.hats.push(k); setTimeout(() => META.check(), 50); tone(880, 0.15, 'triangle', 0.1); } SAVE.hat = k; save(); renderMenu(); }; hl.appendChild(b); }
   $('playTime').textContent = '⏱ Time played: ' + fmtT(SAVE.playT || 0) + ' · dashed hats unlock free the longer you play';
   if (document.activeElement !== $('nameIn')) $('nameIn').value = SAVE.name || '';
 }
@@ -999,7 +1049,7 @@ META.check();
 
 /* ---------- playtime rewards: time spent in matches, saved to your account ---------- */
 function fmtT(sec) { sec = Math.max(0, sec | 0); const h = sec / 3600 | 0, m = (sec % 3600) / 60 | 0; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : Math.max(1, m) + 'm'; }
-function checkPlaytime() { let got = null; for (const [k, d] of Object.entries(HATS)) if (d.play && (SAVE.playT || 0) >= d.play && !SAVE.hats.includes(k)) { SAVE.hats.push(k); got = d; } if (got) { save(); try { toast('⏱ Playtime reward unlocked: ' + got.n + '!'); } catch (e) {} } }
+function checkPlaytime() { if (XMAS && !SAVE.hats.includes('santa')) { SAVE.hats.push('santa'); save(); setTimeout(() => { try { toast('🎄 Merry Christmas! Free Santa hat'); } catch (e) {} }, 600); } let got = null; for (const [k, d] of Object.entries(HATS)) if (d.play && (SAVE.playT || 0) >= d.play && !SAVE.hats.includes(k)) { SAVE.hats.push(k); got = d; } if (got) { save(); try { toast('⏱ Playtime reward unlocked: ' + got.n + '!'); } catch (e) {} } }
 setInterval(() => { if (state === 'play' && GM && GM.mode !== 'tut' && !document.hidden) { SAVE.playT = (SAVE.playT || 0) + 5; checkPlaytime(); if (((SAVE.playT / 5) | 0) % 6 === 0) save(); } }, 5000);
 
 /* ---------- emotes: 1-4 on a keyboard, the 😀 button on touch ---------- */
@@ -1027,6 +1077,6 @@ function emoteAnim(f, v, dt, time) {
   else if (k === 3) { v.rig.rotation.y = f.face + time * 9; v.rig.position.y = Math.abs(s) * 0.1; v.fistL.position.y = 0.55 + s * 0.3; v.fistR.position.y = 0.55 - s * 0.3; }
 }
 renderMenu(); fitTouch();
-setTimeout(() => { menuScene(); loop(); requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__splashReady && window.__splashReady(); } catch (e) {} })); }, 80);
+setTimeout(() => { if (XMAS) XM.addSnow(50, isTouch ? 1100 : 2000, 0.8); try { checkPlaytime(); } catch (e) {} menuScene(); loop(); requestAnimationFrame(() => requestAnimationFrame(() => { try { window.__splashReady && window.__splashReady(); } catch (e) {} })); }, 80);
 window.__ki = { startTutorial, TUT, get GM() { return GM; }, get state() { return state; }, get NET() { return NET; }, SAVE, startMatch, rosterOffline, hostStep: dt => hostStep(dt), botThink, tileAt, get ISLE() { return ISLE; }, K, joinRoom, hostRoom, startOnline };
 })();
