@@ -41,6 +41,7 @@
 ## Updates
 | Version | What's new |
 |---|---|
+| **v11** | **🎆 New Year event (Dec 31 – Jan 2):** fireworks over every island, a live countdown to 2027 at the top of the screen with a fireworks finale at midnight, and everyone gets a free **🎆 2027 Party hat** that stays yours forever |
 | **v10** | **New island: 🌙 Moon Base.** Fight on a floating moon platform with the Earth hanging in the sky. **Low gravity**, so jumps go about twice as high |
 | **v9** | Friends hosting a **Boltrush** online race now show a **Join in Boltrush** button |
 | **v8** | **👥 Friends:** add friends by their 6-letter friend code (the same code in every Ninebolt game, including Ashfall), see who's online and what they're playing, and tap **Join** to hop into their room, even if they're in a different Ninebolt game. **💬 Quick chat** in online rooms: tap 💬 during a match (or the buttons in the room lobby) to send preset messages like “GG 🤝”, “Nice! 🔥” or “Rematch? 🔁” to everyone in the room (preset messages only, no typing). |
