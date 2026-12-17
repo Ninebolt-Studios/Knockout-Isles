@@ -41,6 +41,7 @@
 ## Updates
 | Version | What's new |
 |---|---|
+| **v12** | **👑 New mode: King of the Hill.** Stand in the glowing zone to earn points: 1 a second, or 2 a second if you hold it alone. The zone moves every 22 seconds. First to 60 points (or the most after 2:30) wins. Works online too |
 | **v11** | **🎆 New Year event (Dec 31 – Jan 2):** fireworks over every island, a live countdown to 2027 at the top of the screen with a fireworks finale at midnight, and everyone gets a free **🎆 2027 Party hat** that stays yours forever |
 | **v10** | **New island: 🌙 Moon Base.** Fight on a floating moon platform with the Earth hanging in the sky. **Low gravity**, so jumps go about twice as high |
 | **v9** | Friends hosting a **Boltrush** online race now show a **Join in Boltrush** button |
