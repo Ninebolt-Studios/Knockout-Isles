@@ -32,6 +32,7 @@ const ISLES = {
   magma: { n: 'Magma Isle', d: 'Volcano at dusk', skyTop: 0x1c0a14, skyHor: 0xff7a3a, fog: 0x4a1a14, sea: 0xff5a1a, seaE: 0xff4210, top: 0x4a4250, side: 0x2a2228, bot: 0x1a1418, sun: 1.0, hemi: 0.45, sunCol: 0xffb080 },
   candy: { n: 'Candy Clouds', d: 'Sweet pastel sky', skyTop: 0x8fc8ff, skyHor: 0xffd6ec, fog: 0xffe2f1, sea: 0xffc4e4, seaE: 0x000000, top: 0xff9ed2, side: 0xfff1f8, bot: 0xd8a2ff, sun: 1.3, hemi: 0.9, sunCol: 0xfff4fa },
   reef:  { n: 'Sky Reef', d: 'Neon clouds at night', skyTop: 0x05071a, skyHor: 0x3a2a7a, fog: 0x15123a, sea: 0x2a2468, seaE: 0x120c40, top: 0x46c8f0, side: 0x2c3160, bot: 0x1a1d40, sun: 0.7, hemi: 0.6, sunCol: 0xb9c8ff, night: true },
+  moon:  { n: 'Moon Base', d: 'Low gravity: jump higher!', skyTop: 0x020308, skyHor: 0x14182a, fog: 0x0a0c16, sea: 0x5a5c66, seaE: 0x000000, top: 0xb8bcc8, side: 0x6a6e7a, bot: 0x3a3c46, sun: 1.25, hemi: 0.5, sunCol: 0xf2f4ff, night: true, grav: 0.55 },
 };
 const RIVALS = ['Bonk', 'Zippy', 'Mochi', 'Rex', 'Pip', 'Nova', 'Taco', 'Juno', 'Biscuit', 'Ziggy', 'Pebble', 'Kiwi', 'Waffles', 'Echo', 'Dot', 'Mango', 'Bolt', 'Pickle', 'Sunny', 'Gizmo', 'Noodle', 'Blip', 'Coco', 'Fizz'];
 const HS = 1.9, SQ3 = Math.sqrt(3);
@@ -144,6 +145,13 @@ function buildIsle(id, R) {
   let seaMat;
   if (id === 'candy') { const ct = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#ffd3ea'; g.fillRect(0, 0, w, h); for (let i = 0; i < 110; i++) { const x = Math.random() * w, y = Math.random() * h, r = 12 + Math.random() * 42, gr = g.createRadialGradient(x, y, 0, x, y, r), c = ['255,255,255', '200,230,255', '255,240,250', '230,210,255'][i % 4]; gr.addColorStop(0, 'rgba(' + c + ',.7)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } }); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(9, 9);
     seaMat = new THREE.MeshBasicMaterial({ map: ct, color: 0xffffff }); }
+  else if (id === 'moon') { const mt = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#5a5c66'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.1)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+      for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h, r = 4 + Math.random() * 18; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); g.arc(x - 1, y - 1, r, 3.3, 5.6); g.stroke(); } });
+    mt.repeat.set(10, 10); seaMat = new THREE.MeshStandardMaterial({ map: mt, color: 0xffffff, roughness: 1 });
+    // the Earth hanging in the black sky
+    const et = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#1e5ac8'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a9a4a'; for (let i = 0; i < 14; i++) { g.beginPath(); g.ellipse(Math.random() * w, 20 + Math.random() * (h - 40), 10 + Math.random() * 26, 6 + Math.random() * 14, Math.random() * 3, 0, 6.29); g.fill(); } g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 20; i++) g.fillRect(Math.random() * w, Math.random() * h, 20 + Math.random() * 40, 3); });
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), new THREE.MeshBasicMaterial({ map: et, fog: false })); earth.position.set(-180, 150, -380); earth.rotation.z = 0.4; world.add(earth);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0x6ab8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.scale.set(130, 130, 1); halo.position.copy(earth.position); world.add(halo); }
   else if (id === 'reef') { const ct = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#231d5a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * h, r = 10 + Math.random() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(160,140,255,.35)'); gr.addColorStop(1, 'rgba(160,140,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } }); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(10, 10);
     seaMat = new THREE.MeshBasicMaterial({ map: ct, color: 0xffffff }); }
   else if (id === 'magma') { const lt = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c2300a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 140; i++) { g.strokeStyle = `rgba(${255},${180 + Math.random() * 70 | 0},60,${0.3 + Math.random() * 0.5})`; g.lineWidth = 2 + Math.random() * 5; g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (Math.random() - .5) * 60; y += (Math.random() - .5) * 60; g.lineTo(x, y); } g.stroke(); } }); lt.wrapS = lt.wrapT = THREE.RepeatWrapping; lt.repeat.set(14, 14);
@@ -193,6 +201,8 @@ function decor(id, R, T) {
     else if (id === 'candy') { for (let j = 0; j < 2; j++) { const lc = [0xff5a8a, 0x5ad0ff, 0xffc93c, 0x7ee36b][(k + j) % 4], stick = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, s * 1.2, 6), new THREE.MeshStandardMaterial({ color: col(0xffffff) })); stick.position.set((j - 0.5) * s * 0.8, s * 0.6, 0); g.add(stick);
       const pop = new THREE.Mesh(new THREE.TorusGeometry(s * 0.32, s * 0.12, 8, 18), new THREE.MeshStandardMaterial({ color: col(lc), roughness: 0.3 })); pop.position.set((j - 0.5) * s * 0.8, s * 1.3, 0); g.add(pop); }
       const gum = new THREE.Mesh(new THREE.SphereGeometry(s * 0.35, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: col([0xb67bff, 0xff8fd0, 0x46e0ff][k % 3]), roughness: 0.25 })); gum.position.set(0, 0.3, s * 0.4); g.add(gum); }
+    else if (id === 'moon') { const mm = new THREE.MeshStandardMaterial({ color: col(0xdfe2ea), roughness: 0.4, metalness: 0.5 }); if (k % 2) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, s * 1.4, 6), mm); p.position.y = s * 0.7; g.add(p); const dish = new THREE.Mesh(new THREE.SphereGeometry(s * 0.45, 14, 8, 0, Math.PI * 2, 0, 1.1), mm); dish.material.side = THREE.DoubleSide; dish.position.y = s * 1.4; dish.rotation.x = 2.4; g.add(dish); const l = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3a3a })); l.position.y = s * 1.45; g.add(l); }
+      else { const dome = new THREE.Mesh(new THREE.SphereGeometry(s * 0.55, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: col(0x9fd8ff), roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.55 })); dome.position.y = 0.3; g.add(dome); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, s * 0.9, 6), mm); pole.position.set(s * 0.6, s * 0.45, 0); g.add(pole); const fl = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.4, s * 0.25), new THREE.MeshBasicMaterial({ color: [0xff5a5f, 0xffc93c, 0x46e0ff][k % 3], side: THREE.DoubleSide })); fl.position.set(s * 0.8, s * 0.78, 0); g.add(fl); } }
     else { const cr = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.5), new THREE.MeshBasicMaterial({ color: [0x46e0ff, 0xb67bff, 0xff8fd0][k % 3] })); cr.position.y = s * 0.9; cr.scale.y = 1.8; g.add(cr); }
     g.position.set(Math.cos(a) * d, -1 - rnd() * 6, Math.sin(a) * d); world.add(g); }
 }
@@ -321,7 +331,7 @@ function stepFighter(f, dt) {
   f.x += f.vx * dt; f.z += f.vz * dt;
   const t = tileAt(f.x, f.z), onT = walkable(t) && Math.hypot(f.x - t.x, f.z - t.z) < HS * 0.98;
   if (onT && f.y <= 0.001 && f.y > -0.9 && f.vy <= 0) { f.y = 0; f.vy = 0; if (!f.grounded) { f.grounded = true; f.airDash = true; } }
-  else { f.grounded = false; f.vy -= 30 * dt; f.y += f.vy * dt; }
+  else { f.grounded = false; f.vy -= 30 * (GM && ISLES[GM.isle] && ISLES[GM.isle].grav || 1) * dt; f.y += f.vy * dt; }
   if (f.y < -0.9 && f.grounded) f.grounded = false;
   if (f.y < -9) knockOut(f);
 }
